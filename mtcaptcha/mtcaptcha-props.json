@@ -1,0 +1,205 @@
+{
+  "intro": "Add a prop to this list in `mtcaptcha/mtcaptcha-props.json`. Building the plugin rewrites the table below from that file. Fields on `MTCaptchaConfiguration` use their Kotlin names. Any other widget option goes in `widgetOptions` under the config key. Nested maps become JSON objects and lists become arrays.",
+  "themes": [
+    "basic",
+    "overcast",
+    "neowhite",
+    "goldbezel",
+    "blackmoon",
+    "darkruby",
+    "touchoforange",
+    "caribbean",
+    "woodyallen",
+    "chrome",
+    "highcontrast"
+  ],
+  "notes": [
+    "`sitekey` and the verified, expired, and error callback names are set by the plugin. Those keys inside `widgetOptions` are ignored. The WebView document is created by the plugin, so the Svelte `id` and `className` props have no Android equivalent. Use one `MTCaptcha` widget per WebView."
+  ],
+  "props": [
+    {
+      "name": "siteKey",
+      "configKey": "sitekey",
+      "type": "`String`",
+      "required": true,
+      "default": "—",
+      "description": "Site key from the MTCaptcha Admin Console."
+    },
+    {
+      "name": "domainName",
+      "configKey": null,
+      "type": "`String`",
+      "required": true,
+      "default": "—",
+      "description": "Fully qualified domain configured for the site. WebView base URL. Android-only."
+    },
+    {
+      "name": "enableTestMode",
+      "configKey": "enableTestMode",
+      "type": "`String`",
+      "required": false,
+      "default": "—",
+      "description": "Test key from the Admin Console, next to the private key."
+    },
+    {
+      "name": "lang",
+      "configKey": "lang",
+      "type": "`String`",
+      "required": false,
+      "default": "—",
+      "description": "Active language code, for example `en`, `fr`, or `ta`."
+    },
+    {
+      "name": "customLangText",
+      "configKey": "customLangText",
+      "type": "`Map` or JSON `String`",
+      "required": false,
+      "default": "—",
+      "description": "Label overrides keyed by language code. Pass a map in `widgetOptions`, or a JSON object string as `customLangTextJSON`."
+    },
+    {
+      "name": "customAccessibilityText",
+      "configKey": "customAccessibilityText",
+      "type": "`Map`",
+      "required": false,
+      "default": "—",
+      "description": "Screen-reader labels keyed by language, then by `default` or a widget state. Pass in `widgetOptions`."
+    },
+    {
+      "name": "customFonts",
+      "configKey": "customFonts",
+      "type": "`Map`",
+      "required": false,
+      "default": "—",
+      "description": "Default font family and custom font files. Pass in `widgetOptions`. Each font has `family`, `url`, and `format` (`woff2`, `woff`, `truetype`, or `opentype`)."
+    },
+    {
+      "name": "customStyle",
+      "configKey": "customStyle",
+      "type": "`Map` or JSON `String`",
+      "required": false,
+      "default": "—",
+      "description": "Color, font, and border overrides. Pass a map in `widgetOptions`, or a JSON object string as `customStyleJSON`."
+    },
+    {
+      "name": "theme",
+      "configKey": "theme",
+      "type": "`String`",
+      "required": false,
+      "default": "`basic`",
+      "description": "Preset widget theme."
+    },
+    {
+      "name": "challengeType",
+      "configKey": "challengeType",
+      "type": "`String`",
+      "required": false,
+      "default": "`standard`",
+      "description": "`imageonly` or `standard`. Pass in `widgetOptions`. Use `imageonly` to force image challenges."
+    },
+    {
+      "name": "action",
+      "configKey": "action",
+      "type": "`String`",
+      "required": false,
+      "default": "—",
+      "description": "Action tag stored with the token. Must match `^[a-zA-Z0-9\\-_. ,]{1,30}$`."
+    },
+    {
+      "name": "widgetSize",
+      "configKey": "widgetSize",
+      "type": "`String`",
+      "required": false,
+      "default": "`standard`",
+      "description": "`mini` or `standard`."
+    },
+    {
+      "name": "miniFormWidth",
+      "configKey": "miniFormWidth",
+      "type": "`Int`",
+      "required": false,
+      "default": "responsive",
+      "description": "Mini widget width, from 265 to 600. Pass in `widgetOptions`."
+    },
+    {
+      "name": "miniFormHeight",
+      "configKey": "miniFormHeight",
+      "type": "`Int`",
+      "required": false,
+      "default": "`45`",
+      "description": "Mini widget height, from 42 to 55. Pass in `widgetOptions`."
+    },
+    {
+      "name": "loadAnimation",
+      "configKey": "loadAnimation",
+      "type": "`Boolean`",
+      "required": false,
+      "default": "`true`",
+      "description": "Set to `false` to disable the loading animation. Pass in `widgetOptions`."
+    },
+    {
+      "name": "autoFadeOuterText",
+      "configKey": "autoFadeOuterText",
+      "type": "`Boolean`",
+      "required": false,
+      "default": "—",
+      "description": "When `true`, outer text fades on its own. Pass in `widgetOptions`."
+    },
+    {
+      "name": "lowFrictionInvisible",
+      "configKey": "lowFrictionInvisible",
+      "type": "`String`",
+      "required": false,
+      "default": "`force-visible`",
+      "description": "`force-visible` or `force-invisible`. The plugin sends `force-visible` unless `widgetOptions` sets this key."
+    },
+    {
+      "name": "autoFormValidate",
+      "configKey": "autoFormValidate",
+      "type": "`Boolean`",
+      "required": false,
+      "default": "—",
+      "description": "Blocks HTML form submit until the captcha is complete. Pass in `widgetOptions`."
+    },
+    {
+      "name": "preferredHeightDp",
+      "configKey": null,
+      "type": "`Int`",
+      "required": false,
+      "default": "`280`, or `55` when `widgetSize` is `mini`",
+      "description": "Widget container height in dp. Android-only."
+    },
+    {
+      "name": "widgetOptions",
+      "configKey": null,
+      "type": "`Map<String, Any?>`",
+      "required": false,
+      "default": "empty",
+      "description": "Extra widget settings copied into `mtcaptchaConfig`, including options added later."
+    },
+    {
+      "name": "onVerified",
+      "configKey": "verified-callback",
+      "type": "`(MTCaptchaState) -> Unit`",
+      "required": false,
+      "default": "—",
+      "description": "The user is verified. `state.verifiedToken` is set. Set on the `MTCaptcha` instance."
+    },
+    {
+      "name": "onExpired",
+      "configKey": "verifyexpired-callback",
+      "type": "`(MTCaptchaState) -> Unit`",
+      "required": false,
+      "default": "—",
+      "description": "The last verified token expired. Set on the `MTCaptcha` instance."
+    },
+    {
+      "name": "onError",
+      "configKey": "error-callback",
+      "type": "`(MTCaptchaState) -> Unit`",
+      "required": false,
+      "default": "—",
+      "description": "A widget, site key, or connection error occurred. Set on the `MTCaptcha` instance."
+    }
+  ]
+}
