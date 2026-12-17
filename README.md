@@ -24,13 +24,7 @@ Learn more at [mtcaptcha.com](https://www.mtcaptcha.com/). Integration details a
 
 ## Installation
 
-### Gradle (Maven Central / local publish)
-
-```kotlin
-dependencies {
-    implementation("com.mtcaptcha.android:android-mtcaptcha:1.0.0")
-}
-```
+Maven Central publishing is not available yet. Install from a local project or `mavenLocal()`.
 
 ### Local project (sibling repo)
 
@@ -49,15 +43,41 @@ dependencies {
 }
 ```
 
+### Local Maven publish
+
+From this repository:
+
+```bash
+./gradlew :mtcaptcha:publishToMavenLocal
+```
+
+In the app:
+
+```kotlin
+repositories {
+    mavenLocal()
+    google()
+    mavenCentral()
+}
+
+dependencies {
+    implementation("com.mtcaptcha.android:android-mtcaptcha:1.0.0")
+}
+```
+
 Create a site key in the [MTCaptcha Admin Console](https://admin.mtcaptcha.com/) and allow the domain you pass as `domainName`.
 
 ## Basic usage (Compose)
 
 ```kotlin
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.mtcaptcha.android.MTCaptcha
 import com.mtcaptcha.android.MTCaptchaConfiguration
 
+val context = LocalContext.current
 val configuration = MTCaptchaConfiguration(
     siteKey = "YOUR_SITE_KEY",
     domainName = "https://www.example.com",
@@ -70,6 +90,10 @@ val captcha = remember {
         it.onExpired = { token = null }
         it.onError = { state -> Log.e("MTCaptcha", state.statusDesc) }
     }
+}
+
+DisposableEffect(captcha) {
+    onDispose { captcha.destroy() }
 }
 
 AndroidView(
@@ -93,8 +117,14 @@ val captcha = MTCaptcha(
 )
 captcha.onVerified = { state -> /* enable submit */ }
 container.addView(captcha.view)
+
+override fun onDestroy() {
+    captcha.destroy()
+    super.onDestroy()
+}
 ```
 
+When the host `Context` is a `LifecycleOwner` (for example an `Activity` or `Fragment`), the widget also calls `destroy()` on `ON_DESTROY`. Still call `destroy()` yourself for application contexts or custom owners.
 ## Props
 
 <!-- props:start -->
@@ -162,7 +192,7 @@ MTCaptchaConfiguration(
 | `getVerifiedToken()` | Returns the current token, or `null`. |
 | `getStatus()` | Returns the latest captcha state. |
 | `reset()` | Reloads the widget. |
-| `destroy()` | Tears down the WebView. |
+| `destroy()` | Tears down the WebView and network listener. Always call this when the screen goes away. |
 | `view` | Android `View` to embed in your UI. |
 
 ## Server verification

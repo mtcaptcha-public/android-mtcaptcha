@@ -87,7 +87,11 @@ afterEvaluate {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.webkit)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
     testImplementation(libs.junit)
+    // JVM org.json so unit tests are not blocked by the Android stub jar.
+    testImplementation("org.json:json:20240303")
 }
 
 tasks.register("generatePropsReadme") {
