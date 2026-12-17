@@ -1,5 +1,9 @@
 package com.mtcaptcha.android
 
+import org.json.JSONArray
+import org.json.JSONObject
+import org.json.JSONTokener
+
 internal object MTCaptchaHTMLBuilder {
     private val reservedKeys = setOf(
         "sitekey",
@@ -22,8 +26,8 @@ internal object MTCaptchaHTMLBuilder {
         putText(config, "action", configuration.action)
         putText(config, "widgetSize", configuration.widgetSize)
         putText(config, "enableTestMode", configuration.enableTestMode)
-        putRawJson(config, "customLangText", configuration.customLangTextJSON)
-        putRawJson(config, "customStyle", configuration.customStyleJSON)
+        putParsedJson(config, "customLangText", configuration.customLangTextJSON)
+        putParsedJson(config, "customStyle", configuration.customStyleJSON)
 
         // Anything in widgetOptions is forwarded as-is, including keys this SDK
         // does not know about yet.
@@ -34,6 +38,8 @@ internal object MTCaptchaHTMLBuilder {
         }
 
         val configBody = scriptSafe(encode(config))
+        val webMessageBridge = MTCaptcha.WEB_MESSAGE_BRIDGE_NAME
+        val legacyBridge = MTCaptcha.LEGACY_BRIDGE_NAME
 
         return """
         <!DOCTYPE html>
@@ -53,11 +59,14 @@ internal object MTCaptchaHTMLBuilder {
           <script type="text/javascript">
             function send(type, status) {
               try {
-                if (window.MTCaptchaAndroid && window.MTCaptchaAndroid.receiveMessage) {
-                  window.MTCaptchaAndroid.receiveMessage(JSON.stringify({
-                    event: type,
-                    status: status || {}
-                  }));
+                var payload = JSON.stringify({
+                  event: type,
+                  status: status || {}
+                });
+                if (window.$webMessageBridge && window.$webMessageBridge.postMessage) {
+                  window.$webMessageBridge.postMessage(payload);
+                } else if (window.$legacyBridge && window.$legacyBridge.receiveMessage) {
+                  window.$legacyBridge.receiveMessage(payload);
                 }
               } catch (e) {}
             }
@@ -97,10 +106,27 @@ internal object MTCaptchaHTMLBuilder {
         }
     }
 
-    private fun putRawJson(config: MutableMap<String, Any?>, key: String, raw: String?) {
+    private fun putParsedJson(config: MutableMap<String, Any?>, key: String, raw: String?) {
         val text = raw?.trim().orEmpty()
-        if (text.startsWith("{") || text.startsWith("[")) {
-            config[key] = RawJson(text)
+        if (text.isEmpty()) return
+        if (!text.startsWith("{") && !text.startsWith("[")) {
+            throw IllegalArgumentException("Invalid JSON for $key")
+        }
+        try {
+            val tokener = JSONTokener(text)
+            val parsed = tokener.nextValue()
+            if (tokener.more()) {
+                throw IllegalArgumentException("Invalid JSON for $key")
+            }
+            if (parsed !is JSONObject && parsed !is JSONArray) {
+                throw IllegalArgumentException("Invalid JSON for $key")
+            }
+            // Re-serialize so injected script cannot survive as executable JavaScript.
+            config[key] = RawJson(parsed.toString())
+        } catch (error: IllegalArgumentException) {
+            throw error
+        } catch (error: Exception) {
+            throw IllegalArgumentException("Invalid JSON for $key", error)
         }
     }
 
